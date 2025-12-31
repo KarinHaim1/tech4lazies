@@ -1,26 +1,30 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
-function App() {
+import Navbar from "./components/Navbar/Navbar";
+import Home from "./components/Home/Home";
+import Profile from "./components/Profile/Profile";
+import Imagecreation from "./components/Imagecreation/Imagecreation";
+import Videocreation from "./components/Videocreation/Videocreation";
+import Songcreation from "./components/Songcreation/Songcreation";
+import Mp3generator from "./components/Mp3generator/Mp3generator";
+
+const App: React.FC = () => {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <Navbar />
+      <div className="p-4">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/imagecreation" element={<Imagecreation />} />
+          <Route path="/videocreation" element={<Videocreation />} />
+          <Route path="/songcreation" element={<Songcreation />} />
+          <Route path="/mp3generator" element={<Mp3generator />} />
+        </Routes>
+      </div>
+    </Router>
   );
-}
+};
 
 export default App;
