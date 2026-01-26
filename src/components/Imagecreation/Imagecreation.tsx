@@ -4,17 +4,43 @@ import React, { useState } from "react";
 const Imagecreation: React.FC = () => {
   const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleGenerate = () => {
-    // כאן תשלבי את GEMINI ליצירת התמונה
-    setResult("https://via.placeholder.com/400x200.png?text=תמונה+נוצרה"); // דוגמה
+  const handleGenerate = async () => {
+    if (!prompt.trim()) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/.netlify/functions/generate-image", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "שגיאה ביצירת תמונה");
+      }
+
+      const imgUrl = `data:image/png;base64,${data.image}`;
+      setResult(imgUrl);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="p-4 max-w-3xl mx-auto">
       <h2 className="text-2xl font-bold mb-4">יצירת תמונה</h2>
 
-      {/* פרומפט */}
       <input
         type="text"
         placeholder="הכנס פרומפט כאן..."
@@ -23,15 +49,20 @@ const Imagecreation: React.FC = () => {
         onChange={(e) => setPrompt(e.target.value)}
       />
 
-      {/* כפתור Generate */}
       <button
         onClick={handleGenerate}
-        className="bg-blue-500 text-white px-4 py-2 rounded mb-4 hover:bg-blue-600 transition"
+        disabled={loading}
+        className="bg-blue-500 disabled:bg-gray-400 text-white px-4 py-2 rounded mb-4 hover:bg-blue-600 transition"
       >
-        צור תמונה
+        {loading ? "יוצר תמונה..." : "צור תמונה"}
       </button>
 
-      {/* הצגת התוצאה */}
+      {error && (
+        <p className="text-red-500 mb-4">
+          ❌ {error}
+        </p>
+      )}
+
       {result && (
         <div className="mt-4">
           <img

@@ -6,7 +6,7 @@ export default async (req) => {
     const prompt = body.prompt;
 
     const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY  // ✅ כאן משתמשים במשתנה סביבה
+      apiKey: process.env.GEMINI_API_KEY  
     });
 
     const response = await ai.models.generateContent({
